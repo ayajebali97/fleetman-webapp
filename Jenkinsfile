@@ -18,8 +18,8 @@ pipeline {
             steps {
                 echo 'Building....'
                 withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
-                    sh "docker build -t ${env.IMAGE}:${commit_id} ./"
                     sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh "docker build -t ${env.IMAGE}:${commit_id} ./"
                     sh "docker push ${env.IMAGE}:${commit_id}"
                 }
                 echo 'build complete'
