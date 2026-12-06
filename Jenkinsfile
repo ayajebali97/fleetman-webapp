@@ -1,4 +1,3 @@
-def commit_id
 pipeline {
     agent any
     environment {
@@ -11,6 +10,20 @@ pipeline {
                 sh "git rev-parse --short HEAD > .git/commit-id"
                 script {
                     commit_id = readFile('.git/commit-id').trim()
+                }
+            }
+        }
+        stage('Code Quality') {
+            steps {
+                withSonarQubeEnv('sonarqube') {
+                    sh '''
+                        /opt/sonar-scanner/bin/sonar-scanner \
+                          -Dsonar.projectKey=fleetman-webapp \
+                          -Dsonar.projectName=fleetman-webapp \
+                          -Dsonar.sources=src \
+                          -Dsonar.exclusions=**/node_modules/**,**/*.spec.ts,**/assets/** \
+                          -Dsonar.sourceEncoding=UTF-8
+                    '''
                 }
             }
         }
